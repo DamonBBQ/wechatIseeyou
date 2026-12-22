@@ -70,6 +70,7 @@ struct Doctor {
         /// true → a second WeChat made by `clone` (own bundle identifier, own data).
         var isCopy: Bool
         var configKnown: Bool
+        var configUsesDylib: Bool? = nil
         var configTargets: [String]
         var sip: SIP
         var running: Bool
@@ -336,6 +337,7 @@ struct Doctor {
             bundleID: bundleID,
             isCopy: isCopy,
             configKnown: config != nil,
+            configUsesDylib: config.map(Command.isWeChat4),
             configTargets: config?.targets.map(\.identifier) ?? [],
             sip: sip,
             running: running,

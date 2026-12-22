@@ -1,8 +1,8 @@
-# WeChatTweak
+# wechatIseeyou
 
 [中文](README.md) | **English**
 
-[![GitHub](https://img.shields.io/badge/GitHub-black?logo=github&logoColor=white)](https://github.com/zengtianli/WeChatTweak)
+[![GitHub](https://img.shields.io/badge/GitHub-black?logo=github&logoColor=white)](https://github.com/DamonBBQ/wechatIseeyou)
 [![Upstream](https://img.shields.io/badge/Upstream-sunnyyoung-blue?logo=github&logoColor=white)](https://github.com/sunnyyoung/WeChatTweak)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green)](LICENSE)
 
@@ -17,6 +17,31 @@ A command-line tool for modifying the WeChat client on macOS.
 > Prefer a GUI? → **[Unrevoke](https://github.com/zengtianli/WeChatUnrevoke)**.
 
 ---
+
+## wechatIseeyou for macOS
+
+Open `wechatIseeyou.app` on macOS 12 or later. This Chinese-language SwiftUI app runs read-only checks locally using the bundled CLI and configuration. It starts with `/Applications/WeChat.app` and remembers a different selection after a successful check.
+
+- **Overview** shows the installed version, build, host architecture, running state and diagnostic findings. Press ⌘R to refresh. A 4.x version matching a legacy main-executable record gets a separate warning.
+- **Compatibility** filters the bundled catalog by partial build number and architecture, even without WeChat installed.
+- **Report** shows signing, entitlements, SIP and write access. Copy or export the original JSON. Review paths, machine and signature details before sharing.
+
+Build from the repository root using Swift 6. Rebuild to include changes to `config.json`. The app targets the build machine's architecture and is ad-hoc signed for local use without Apple notarization.
+
+```sh
+make monitor
+open .build/wechatIseeyou.app
+```
+
+## Look up builds and architectures
+
+Run these commands from the repository root for offline queries without WeChat installed. Each row lists configured targets for one build and architecture. Build numbers match exactly. JSON returns `{"rows":[]}` when nothing matches. Use `wechattweak doctor` to check the installed app.
+
+```sh
+wechattweak versions -c config.json --details
+wechattweak versions -c config.json --build 270604 --arch arm64
+wechattweak versions -c config.json --arch x86_64 --json
+```
 
 ## 🖥 Want a graphical interface? → [Unrevoke](https://github.com/zengtianli/WeChatUnrevoke)
 
@@ -140,8 +165,8 @@ The patch database (`config.json`) is fetched from this repository's `master` br
 
 ```bash
 # 1. 克隆本 fork
-git clone https://github.com/zengtianli/WeChatTweak.git
-cd WeChatTweak
+git clone https://github.com/DamonBBQ/wechatIseeyou.git
+cd wechatIseeyou
 
 # 2. 编译
 swift build -c release

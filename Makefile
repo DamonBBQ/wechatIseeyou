@@ -12,3 +12,7 @@ build-m2::
 clean::
 	rm -rf .build
 	rm -f wechattweak wechattweak-m2
+
+.PHONY: monitor
+monitor:
+	bash tools/package-monitor.sh

@@ -3,11 +3,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "WeChatTweak",
+    name: "wechatIseeyou",
     platforms: [
         .macOS(.v12)
     ],
     products: [
+        .executable(name: "wechatIseeyou", targets: ["WeChatMonitor"]),
         .executable(
             name: "wechattweak",
             targets: [
@@ -19,6 +20,8 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.6.0")
     ],
     targets: [
+        .executableTarget(name: "WeChatMonitor"),
+        .testTarget(name: "WeChatMonitorTests", dependencies: ["WeChatMonitor"]),
         .executableTarget(
             name: "WeChatTweak",
             dependencies: [

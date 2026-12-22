@@ -24,6 +24,7 @@ enum PatchVariant: String, ExpressibleByArgument {
 }
 
 // MARK: Versions
+extension Config.Arch: ExpressibleByArgument {}
 extension Tweak {
     struct Versions: AsyncParsableCommand {
         static let configuration = CommandConfiguration(abstract: "List all supported WeChat versions")
@@ -31,11 +32,40 @@ extension Tweak {
         @OptionGroup
         var options: Tweak.Options
 
+        @Option(help: "Filter by exact CFBundleVersion.")
+        var build: String?
+
+        @Option(help: "Filter by architecture (arm64 or x86_64).")
+        var arch: Config.Arch?
+
+        @Flag(help: "Show configured targets by build and architecture without inspecting WeChat.")
+        var details = false
+
+        @Flag(help: "Print the configuration catalog as JSON without inspecting WeChat.")
+        var json = false
+
         mutating func run() async throws {
-            print("------ Current version ------")
-            print(try await Command.version(app: options.app) ?? "unknown")
-            print("------ Supported versions ------")
-            try await Config.load(url: options.config).forEach({ print($0.version) })
+            let configs = try await Config.load(url: options.config)
+            if json || details || build != nil || arch != nil {
+                let catalog = VersionCatalog(configs, build: build, arch: arch)
+                if json {
+                    let encoder = JSONEncoder()
+                    encoder.outputFormatting = [.sortedKeys]
+                    print(String(decoding: try encoder.encode(catalog), as: UTF8.self))
+                } else if catalog.rows.isEmpty {
+                    print("No matching build and architecture in config.")
+                } else {
+                    print("BUILD\tARCH\tTARGETS")
+                    for row in catalog.rows {
+                        print([row.build, row.arch, row.targets.joined(separator: ", ")].joined(separator: "\t"))
+                    }
+                }
+            } else {
+                print("------ Current version ------")
+                print(try await Command.version(app: options.app) ?? "unknown")
+                print("------ Supported versions ------")
+                configs.forEach { print($0.version) }
+            }
             Darwin.exit(EXIT_SUCCESS)
         }
     }
@@ -320,6 +350,7 @@ struct Tweak: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "wechattweak",
         abstract: "A command-line tool for tweaking WeChat.",
+        version: "2.7.0",
         subcommands: [
             Versions.self,
             Patch.self,

@@ -1,4 +1,4 @@
-# WeChatTweak
+# wechatIseeyou
 
 **中文** | [English](README_EN.md)
 
@@ -6,9 +6,9 @@
 [![Upstream](https://img.shields.io/badge/Upstream-sunnyyoung-blue?logo=github&logoColor=white)](https://github.com/sunnyyoung/WeChatTweak)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green)](LICENSE)
 
-**当前版本：2.5.0** · [更新记录](CHANGELOG.md)
+**当前版本：2.7.0** · [更新记录](CHANGELOG.md)
 
-一个用于修改 macOS 微信客户端的命令行工具。
+macOS 微信命令行工具和原生 SwiftUI 诊断应用。
 
 > **English** — Upstream [sunnyyoung/WeChatTweak](https://github.com/sunnyyoung/WeChatTweak) (13.8k★) stopped
 > at **February 2026** and does not cover WeChat 4.x, which moved the message logic out of the main binary into
@@ -19,6 +19,31 @@
 > Prefer a GUI? → **[Unrevoke](https://github.com/zengtianli/WeChatUnrevoke)**.
 
 ---
+
+## wechatIseeyou · 原生 macOS 应用
+
+在 macOS 12 及以上系统中打开 `wechatIseeyou.app`，无需另装命令行工具。应用默认检查 `/Applications/WeChat.app`，也可从左下角更换检查对象。界面仅做本地只读检查，不会修改微信或自动运行报告中的建议命令。
+
+- **状态概览** 显示版本、构建号、架构、运行状态和功能检查结果。按 ⌘R 重新检查。若微信显示为 4.x 但命中旧版主程序配置，界面会提示核对版本。
+- **版本兼容性** 支持按构建号片段和架构筛选。无需安装微信即可浏览。列表来自打包时的 `config.json`，收录情况不等同于实机验证。
+- **诊断报告** 展示签名、主程序授权、SIP 和可写状态。可复制或保存完整 JSON，其中含应用路径、设备型号和签名信息，分享前请检查。
+
+在仓库根目录用 Swift 6 工具链构建本机架构的应用。更新配置库后重新打包即可。构建产物使用本地临时签名，未经过 Apple 公证。
+
+```sh
+make monitor
+open .build/wechatIseeyou.app
+```
+
+## 查询构建号和架构
+
+在仓库根目录运行以下命令即可离线查询，无需安装微信。每行列出一个构建号在指定架构下的配置项。构建号精确匹配。JSON 无匹配时返回 `{"rows":[]}`。这些结果只反映配置库内容，检查本机实际状态请用 `wechattweak doctor`。
+
+```sh
+wechattweak versions -c config.json --details
+wechattweak versions -c config.json --build 270604 --arch arm64
+wechattweak versions -c config.json --arch x86_64 --json
+```
 
 ## 🖥 想要图形界面 → [Unrevoke](https://github.com/zengtianli/WeChatUnrevoke)
 

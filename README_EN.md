@@ -2,11 +2,17 @@
 
 A macOS utility for checking and managing WeChat installations. **2.8.0** adds Apple Silicon support for the **4.2.1.100 website build (270692)**.
 
+**[Download 2.8.0 for Apple Silicon (arm64) · ZIP](https://github.com/DamonBBQ/wechatIseeyou/releases/download/2.8.0/wechatIseeyou-2.8.0-arm64.zip)** · [Release notes and SHA-256](https://github.com/DamonBBQ/wechatIseeyou/releases/tag/2.8.0)
+
 [中文](README.md) · [Changelog](CHANGELOG.md) · [Documentation archive](docs/archive/) · [AGPL-3.0](LICENSE)
 
 ## Installation
 
-The app runs on macOS 12 or later. Building from source requires Git and a Swift 6 toolchain.
+**Install the ZIP** (Apple Silicon, macOS 12 or later)
+
+Unzip the download and drag `wechatIseeyou.app` into Applications. The app is ad-hoc signed and has not been notarized by Apple.
+
+**Build from source** (requires Git and a Swift 6 toolchain)
 
 ```sh
 git clone https://github.com/DamonBBQ/wechatIseeyou.git
@@ -15,7 +21,7 @@ make monitor
 open .build/wechatIseeyou.app
 ```
 
-To keep the app installed, drag `.build/wechatIseeyou.app` into Applications. The bundle includes the command-line tool and an offline catalog.
+The bundle includes the command-line tool and an offline catalog.
 
 ## Features
 

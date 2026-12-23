@@ -2,11 +2,17 @@
 
 macOS 微信兼容性检查与管理工具。**2.8.0** 新增微信官网版 **4.2.1.100（270692）** 的 Apple Silicon 配置。
 
+**[直接下载 2.8.0 · Apple Silicon（arm64）ZIP](https://github.com/DamonBBQ/wechatIseeyou/releases/download/2.8.0/wechatIseeyou-2.8.0-arm64.zip)** · [发布说明与 SHA-256](https://github.com/DamonBBQ/wechatIseeyou/releases/tag/2.8.0)
+
 [English](README_EN.md) · [更新记录](CHANGELOG.md) · [文档归档](docs/archive/) · [AGPL-3.0](LICENSE)
 
 ## 安装
 
-运行需要 macOS 12 或更高版本。从源码构建需要 Git 和 Swift 6 工具链。
+**下载安装**（Apple Silicon，macOS 12 及以上）
+
+解压 ZIP，将 `wechatIseeyou.app` 拖入「应用程序」。安装包采用本地临时签名，未经 Apple 公证。
+
+**从源码构建**（需要 Git 和 Swift 6 工具链）
 
 ```sh
 git clone https://github.com/DamonBBQ/wechatIseeyou.git
@@ -15,7 +21,7 @@ make monitor
 open .build/wechatIseeyou.app
 ```
 
-如需长期使用，将 `.build/wechatIseeyou.app` 拖入「应用程序」。应用内置命令行工具和离线配置库。
+应用内置命令行工具和离线配置库。
 
 ## 功能
 

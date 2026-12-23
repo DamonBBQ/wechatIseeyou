@@ -1,8 +1,8 @@
 # wechatIseeyou
 
-A macOS utility for checking and managing WeChat installations. The **2.9.0 source build** checks the install channel and version. The public ZIP below is 2.8.0.
+A macOS utility for checking and managing WeChat installations. **2.9.0** adds install channel checks, automatic rechecks after updates and a shareable diagnostic summary.
 
-**[Download 2.8.0 for Apple Silicon (arm64) · ZIP](https://github.com/DamonBBQ/wechatIseeyou/releases/download/2.8.0/wechatIseeyou-2.8.0-arm64.zip)** · [Release notes and SHA-256](https://github.com/DamonBBQ/wechatIseeyou/releases/tag/2.8.0)
+**[Download 2.9.0 for Apple Silicon (arm64) · ZIP](https://github.com/DamonBBQ/wechatIseeyou/releases/download/2.9.0/wechatIseeyou-2.9.0-arm64.zip)** · [Release notes and SHA-256](https://github.com/DamonBBQ/wechatIseeyou/releases/tag/2.9.0)
 
 [中文](README.md) · [Changelog](CHANGELOG.md) · [Documentation archive](docs/archive/) · [AGPL-3.0](LICENSE)
 
@@ -55,7 +55,7 @@ Check the **build and architecture** together. The 4.2.1 entries cover Apple Sil
 
 | Version | Highlights |
 | --- | --- |
-| 2.9.0 (source) | Channel and version checks, automatic rechecks and a shareable diagnostic summary |
+| 2.9.0 | Channel and version checks, automatic rechecks and a shareable diagnostic summary |
 | 2.8.0 | Added build 270692, release search and separate handling of read-only disk images |
 | 2.7.0 | Introduced the native SwiftUI app and diagnostic exports |
 | 2.6.0 | Added offline lookup, architecture filters and JSON output |

@@ -1,6 +1,6 @@
 # 更新记录
 
-## 2.9.0 — 未发布
+## 2.9.0 — 2026-12-23
 
 - 诊断先核对构建号、配置记录的安装来源、微信版本与架构。来源标注来自已有的样本记录，旧记录可能未标注。应用根据 App Store 收据文件是否存在推断来源，不读取收据内容。
 - `doctor --json` 增加 `compatibility` 和可选的 `catalog_channel`、`catalog_release`。值为 `matched` 时才检查功能状态；其他结果为 `missingBuild`、`unknownBuild`、`channelMismatch`、`versionMismatch` 或 `unsupportedArch`。

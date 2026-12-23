@@ -1,8 +1,8 @@
 # wechatIseeyou
 
-macOS 微信兼容性检查与管理工具。源码版 **2.9.0** 增加安装来源与版本核对。下方公开安装包为 2.8.0。
+macOS 微信兼容性检查与管理工具。**2.9.0** 新增安装来源核对、微信更新后自动复查和精简诊断摘要。
 
-**[直接下载 2.8.0 · Apple Silicon（arm64）ZIP](https://github.com/DamonBBQ/wechatIseeyou/releases/download/2.8.0/wechatIseeyou-2.8.0-arm64.zip)** · [发布说明与 SHA-256](https://github.com/DamonBBQ/wechatIseeyou/releases/tag/2.8.0)
+**[直接下载 2.9.0 · Apple Silicon（arm64）ZIP](https://github.com/DamonBBQ/wechatIseeyou/releases/download/2.9.0/wechatIseeyou-2.9.0-arm64.zip)** · [发布说明与 SHA-256](https://github.com/DamonBBQ/wechatIseeyou/releases/tag/2.9.0)
 
 [English](README_EN.md) · [更新记录](CHANGELOG.md) · [文档归档](docs/archive/) · [AGPL-3.0](LICENSE)
 
@@ -55,7 +55,7 @@ open .build/wechatIseeyou.app
 
 | 版本 | 主要变化 |
 | --- | --- |
-| 2.9.0（源码版） | 区分安装来源与匹配状态，自动复查微信更新，支持复制诊断摘要 |
+| 2.9.0 | 区分安装来源与匹配状态，自动复查微信更新，支持复制诊断摘要 |
 | 2.8.0 | 适配 270692，支持按微信版本搜索，区分只读镜像与本机安装 |
 | 2.7.0 | 新增原生 SwiftUI 应用和诊断报告导出 |
 | 2.6.0 | 支持离线查询、架构筛选和 JSON 输出 |

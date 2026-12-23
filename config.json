@@ -1,6 +1,100 @@
 [
   {
+    "version": "270692",
+    "release": "4.2.1.100",
+    "targets": [
+      {
+        "identifier": "revoke",
+        "binary": "Contents/Resources/wechat.dylib",
+        "entries": [
+          {
+            "arch": "arm64",
+            "addr": "42540a0",
+            "expected": "40030034",
+            "asm": "1A000014"
+          }
+        ]
+      },
+      {
+        "identifier": "revoke-keeptip",
+        "binary": "Contents/Resources/wechat.dylib",
+        "entries": [
+          {
+            "arch": "arm64",
+            "addr": "42540a0",
+            "expected": [
+              "40030034",
+              "1A000014"
+            ],
+            "asm": "40030034"
+          },
+          {
+            "arch": "arm64",
+            "addr": "42544e8",
+            "expected": "60E600F9",
+            "asm": "7FE600F9"
+          }
+        ]
+      },
+      {
+        "identifier": "update",
+        "binary": "Contents/Resources/wechat.dylib",
+        "entries": [
+          {
+            "arch": "arm64",
+            "addr": "e6eac",
+            "expected": "F85FBCA9",
+            "asm": "C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "e8124",
+            "expected": "FFC305D1",
+            "asm": "C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "e8288",
+            "expected": "FF4301D1",
+            "asm": "C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "e8490",
+            "expected": "F657BDA9",
+            "asm": "C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "ee200",
+            "expected": "00604039C0035FD6",
+            "asm": "00008052C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "ee208",
+            "expected": "02600039",
+            "asm": "C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "ee210",
+            "expected": "00644039C0035FD6",
+            "asm": "00008052C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "ee218",
+            "expected": "02640039",
+            "asm": "C0035FD6"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "270604",
+    "release": "4.2.1.12",
     "targets": [
       {
         "identifier": "revoke",
@@ -93,6 +187,7 @@
   },
   {
     "version": "270416",
+    "release": "4.2.0",
     "targets": [
       {
         "identifier": "revoke",
@@ -232,6 +327,7 @@
   },
   {
     "version": "270390",
+    "release": "4.2.0.54",
     "targets": [
       {
         "identifier": "revoke",
@@ -400,6 +496,7 @@
   },
   {
     "version": "270388",
+    "release": "4.2.0.52",
     "targets": [
       {
         "identifier": "revoke",
@@ -547,6 +644,7 @@
   },
   {
     "version": "270353",
+    "release": "4.2.0.17",
     "targets": [
       {
         "identifier": "revoke",
@@ -694,6 +792,7 @@
   },
   {
     "version": "270352",
+    "release": "4.2.0.16",
     "targets": [
       {
         "identifier": "revoke",
@@ -841,6 +940,7 @@
   },
   {
     "version": "270348",
+    "release": "4.2.0.12",
     "targets": [
       {
         "identifier": "revoke",
@@ -988,6 +1088,7 @@
   },
   {
     "version": "270345",
+    "release": "4.2.0.9",
     "targets": [
       {
         "identifier": "revoke",
@@ -1135,6 +1236,7 @@
   },
   {
     "version": "270135",
+    "release": "4.1.15.55",
     "targets": [
       {
         "identifier": "revoke",
@@ -1282,6 +1384,7 @@
   },
   {
     "version": "270134",
+    "release": "4.1.15.54",
     "targets": [
       {
         "identifier": "revoke",
@@ -1522,6 +1625,7 @@
   },
   {
     "version": "270115",
+    "release": "4.1.15.35",
     "targets": [
       {
         "identifier": "revoke",
@@ -1561,6 +1665,7 @@
   },
   {
     "version": "270102",
+    "release": "4.1.15.22",
     "targets": [
       {
         "identifier": "revoke",
@@ -1708,6 +1813,7 @@
   },
   {
     "version": "270100",
+    "release": "4.1.15",
     "targets": [
       {
         "identifier": "revoke",
@@ -1893,6 +1999,7 @@
   },
   {
     "version": "269631",
+    "release": "4.1.13.63",
     "targets": [
       {
         "identifier": "revoke",
@@ -2078,6 +2185,7 @@
   },
   {
     "version": "269627",
+    "release": "4.1.13",
     "targets": [
       {
         "identifier": "revoke",
@@ -2170,6 +2278,7 @@
   },
   {
     "version": "269626",
+    "release": "4.1.13",
     "targets": [
       {
         "identifier": "revoke",
@@ -2394,6 +2503,7 @@
   },
   {
     "version": "269602",
+    "release": "4.1.13",
     "targets": [
       {
         "identifier": "revoke",
@@ -2454,6 +2564,7 @@
   },
   {
     "version": "269579",
+    "release": "4.1.13",
     "targets": [
       {
         "identifier": "revoke",
@@ -3569,6 +3680,7 @@
   },
   {
     "version": "269136",
+    "release": "4.1.11",
     "targets": [
       {
         "identifier": "revoke",
@@ -3923,6 +4035,7 @@
   },
   {
     "version": "268880",
+    "release": "4.1.10",
     "targets": [
       {
         "identifier": "revoke",

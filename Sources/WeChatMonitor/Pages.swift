@@ -80,6 +80,10 @@ struct Overview: View {
                     Text("状态来自最近一次检查").font(.callout).foregroundColor(.secondary)
                 }.card()
             }
+            if status.readOnlyVolume {
+                Label("正在检查只读卷中的微信副本。此报告不代表「应用程序」中的微信。", systemImage: "externaldrive")
+                    .font(.callout).foregroundColor(.secondary)
+            }
             if status.needsVersionCheck {
                 Label("微信显示为 4.x，但构建号对应旧版主程序配置。请核对版本，功能状态仅供参考。", systemImage: "exclamationmark.triangle")
                     .font(.callout).fixedSize(horizontal: false, vertical: true).foregroundColor(.secondary)
@@ -107,7 +111,7 @@ struct CatalogView: View {
             HStack(spacing: 12) {
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundColor(.secondary)
-                    TextField("搜索构建号", text: $monitor.search).textFieldStyle(.plain)
+                    TextField("搜索微信版本或构建号，如 4.2.1", text: $monitor.search).textFieldStyle(.plain)
                     if !monitor.search.isEmpty {
                         Button { monitor.search = "" } label: { Image(systemName: "xmark.circle.fill") }
                             .buttonStyle(.plain).accessibilityLabel("清除搜索")
@@ -125,7 +129,7 @@ struct CatalogView: View {
                     .font(.callout).foregroundColor(.secondary)
                 VStack(spacing: 0) {
                     HStack {
-                        Text("构建号").frame(width: 120, alignment: .leading)
+                        Text("版本 / 构建号").frame(width: 120, alignment: .leading)
                         Text("架构").frame(width: 90, alignment: .leading)
                         Text("已收录功能")
                         Spacer()
@@ -134,6 +138,10 @@ struct CatalogView: View {
                     if rows.isEmpty {
                         Spacer()
                         Text("没有匹配的配置").foregroundColor(.secondary)
+                        if monitor.search.contains(".") {
+                            Text("部分旧版记录只有构建号，可尝试按构建号查询。")
+                                .font(.callout).foregroundColor(.secondary)
+                        }
                         Button("清除筛选") { monitor.search = ""; monitor.arch = "" }.padding()
                         Spacer()
                     } else {
@@ -144,7 +152,12 @@ struct CatalogView: View {
                                     let current = row.build == monitor.snapshot?.status.build && row.arch == monitor.snapshot?.status.hostArch
                                     HStack {
                                         HStack {
-                                            Text(row.build).monospacedDigit().textSelection(.enabled)
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                if let release = row.release {
+                                                    Text(release).fontWeight(.medium)
+                                                }
+                                                Text(row.build).foregroundColor(row.release == nil ? .primary : .secondary)
+                                            }.monospacedDigit().textSelection(.enabled)
                                             if current { Text("本机").foregroundColor(.sea).font(.caption) }
                                         }.frame(width: 120, alignment: .leading)
                                         Text(row.arch).frame(width: 90, alignment: .leading)
@@ -187,7 +200,7 @@ struct ReportView: View {
                 Field("系统完整性保护 (SIP)", ["enabled": "已开启", "disabled": "已关闭"][status.sip] ?? "未知")
                 Field("签名来源", status.signature.hasPrefix("ad-hoc") ? "临时签名 (ad-hoc)" : status.signature)
                 Field("主程序授权", (status.entitlementsOk ? "检查通过" : "未通过或无法读取") + " · \(status.entitlementKeyCount) 项")
-                Field("文件写入权限", status.writable ? "可写" : "不可写")
+                Field("文件写入权限", status.readOnlyVolume ? "只读卷" : (status.writable ? "可写" : "不可写"))
             }.card()
             VStack(alignment: .leading, spacing: 12) {
                 HStack {

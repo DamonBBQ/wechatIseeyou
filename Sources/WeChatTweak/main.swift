@@ -35,6 +35,9 @@ extension Tweak {
         @Option(help: "Filter by exact CFBundleVersion.")
         var build: String?
 
+        @Option(help: "Filter catalog by WeChat release, e.g. 4.2.1 or 4.2.1.12.")
+        var release: String?
+
         @Option(help: "Filter by architecture (arm64 or x86_64).")
         var arch: Config.Arch?
 
@@ -46,18 +49,18 @@ extension Tweak {
 
         mutating func run() async throws {
             let configs = try await Config.load(url: options.config)
-            if json || details || build != nil || arch != nil {
-                let catalog = VersionCatalog(configs, build: build, arch: arch)
+            if json || details || build != nil || arch != nil || release != nil {
+                let catalog = VersionCatalog(configs, build: build, arch: arch, release: release)
                 if json {
                     let encoder = JSONEncoder()
                     encoder.outputFormatting = [.sortedKeys]
                     print(String(decoding: try encoder.encode(catalog), as: UTF8.self))
                 } else if catalog.rows.isEmpty {
-                    print("No matching build and architecture in config.")
+                    print("No matching release, build and architecture in config.")
                 } else {
-                    print("BUILD\tARCH\tTARGETS")
+                    print("BUILD\tARCH\tTARGETS\tRELEASE")
                     for row in catalog.rows {
-                        print([row.build, row.arch, row.targets.joined(separator: ", ")].joined(separator: "\t"))
+                        print([row.build, row.arch, row.targets.joined(separator: ", "), row.release ?? "-"].joined(separator: "\t"))
                     }
                 }
             } else {
@@ -350,7 +353,7 @@ struct Tweak: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "wechattweak",
         abstract: "A command-line tool for tweaking WeChat.",
-        version: "2.7.0",
+        version: "2.8.0",
         subcommands: [
             Versions.self,
             Patch.self,

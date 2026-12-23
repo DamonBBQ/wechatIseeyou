@@ -6,7 +6,7 @@
 [![Upstream](https://img.shields.io/badge/Upstream-sunnyyoung-blue?logo=github&logoColor=white)](https://github.com/sunnyyoung/WeChatTweak)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green)](LICENSE)
 
-**当前版本：2.7.0** · [更新记录](CHANGELOG.md)
+**当前版本：2.8.0** · [更新记录](CHANGELOG.md)
 
 macOS 微信命令行工具和原生 SwiftUI 诊断应用。
 
@@ -15,7 +15,7 @@ macOS 微信命令行工具和原生 SwiftUI 诊断应用。
 > `Contents/Resources/wechat.dylib`. **This fork does**: it locates the 4.x patch points, verifies the original
 > bytes before writing anything, and re-signs the bundle **keeping its entitlements** (a bare
 > `codesign --deep --sign -` strips them, and WeChat then refuses to launch on any machine with SIP on).
-> Anti-recall + auto-updater block for selected WeChat builds through `270604` (4.x patches: arm64; Intel for 4.2.0 builds 270390 / 270388 / 270353 / 270352 / 270348 / 270345 and 270135 / 270134 / 270102).
+> Anti-recall + auto-updater block for selected WeChat builds through `270692` (4.x patches: arm64; Intel for 4.2.0 builds 270390 / 270388 / 270353 / 270352 / 270348 / 270345 and 270135 / 270134 / 270102).
 > Prefer a GUI? → **[Unrevoke](https://github.com/zengtianli/WeChatUnrevoke)**.
 
 ---
@@ -25,7 +25,7 @@ macOS 微信命令行工具和原生 SwiftUI 诊断应用。
 在 macOS 12 及以上系统中打开 `wechatIseeyou.app`，无需另装命令行工具。应用默认检查 `/Applications/WeChat.app`，也可从左下角更换检查对象。界面仅做本地只读检查，不会修改微信或自动运行报告中的建议命令。
 
 - **状态概览** 显示版本、构建号、架构、运行状态和功能检查结果。按 ⌘R 重新检查。若微信显示为 4.x 但命中旧版主程序配置，界面会提示核对版本。
-- **版本兼容性** 支持按构建号片段和架构筛选。无需安装微信即可浏览。列表来自打包时的 `config.json`，收录情况不等同于实机验证。
+- **版本兼容性** 支持按微信版本（如 `4.2.1`）、构建号片段和架构筛选。旧记录可能只有构建号。检查只读安装镜像时不会覆盖已保存的应用路径。无需安装微信即可浏览。列表来自打包时的 `config.json`，收录情况不等同于实机验证。
 - **诊断报告** 展示签名、主程序授权、SIP 和可写状态。可复制或保存完整 JSON，其中含应用路径、设备型号和签名信息，分享前请检查。
 
 在仓库根目录用 Swift 6 工具链构建本机架构的应用。更新配置库后重新打包即可。构建产物使用本地临时签名，未经过 Apple 公证。
@@ -41,7 +41,8 @@ open .build/wechatIseeyou.app
 
 ```sh
 wechattweak versions -c config.json --details
-wechattweak versions -c config.json --build 270604 --arch arm64
+wechattweak versions -c config.json --release 4.2.1 --arch arm64
+wechattweak versions -c config.json --build 270692 --json
 wechattweak versions -c config.json --arch x86_64 --json
 ```
 
@@ -59,7 +60,7 @@ wechattweak versions -c config.json --arch x86_64 --json
 > **本 fork 与上游的关系**：上游 [sunnyyoung/WeChatTweak](https://github.com/sunnyyoung/WeChatTweak)
 > （13.8k★、1.6k fork）**最后一次提交停在 2026 年 2 月**，而微信 4.x 把撤回逻辑整体搬进了
 > `Contents/Resources/wechat.dylib`，它知道的补丁点全部失效。本 fork 从 4.1.10（build 268880）接上，
-> 现已收录至 **build 270604（4.2.1）**（并非覆盖期间每一个构建号；4.x 补丁以 arm64 为主，Intel 见版本表），并且：
+> 现已收录至 **build 270692（4.2.1.100）**（并非覆盖期间每一个构建号；4.x 补丁以 arm64 为主，Intel 见版本表），并且：
 >
 > - 支持**按目标 dylib** 打补丁（4.x 的逻辑不在主程序里了）
 > - **写入前校验原始字节** —— 打错版本直接报错，不会盲写把微信弄坏
@@ -68,7 +69,7 @@ wechattweak versions -c config.json --arch x86_64 --json
 
 ## 功能
 
-| 功能 | 说明 | 微信 3.8.x | 微信 4.x（已收录构建，至 270604） |
+| 功能 | 说明 | 微信 3.8.x | 微信 4.x（已收录构建，至 270692） |
 | --- | --- | :---: | :---: |
 | **防撤回（静默变体）** | 别人撤回的消息原样留在聊天里，不弹提示 | ✓ | ✓（当前发布版） |
 | **防撤回（留提示变体）** | 别人的消息留着且有撤回提示；本人撤回按微信原生行为 | ✓ | ✓（`--variant keeptip`，私聊和群聊的验证结果见版本表） |
@@ -114,12 +115,15 @@ wechattweak versions -c config.json --arch x86_64 --json
 
 2026-10-21：源码补丁库新增 **4.1.15.55 / 270135**，覆盖 arm64 与 x86_64。官方安装包 SHA256 为 `ceea355d5c93419658f777fdd1010f9b19d14fab6dc552af9c208cddad7f248f`；这是配置更新，不是 GUI 新版。下文旧构建的实测仍属历史证据。**34888 / 4.1.7.57** 尚未支持：逻辑位于主程序，三代定位签名均未命中。重新编译同一份补丁库不会增加支持。
 
-当前适配以**微信官网最新稳定版**为准。2026-11-27 核对官网安装包为 **4.2.1.12（build 270604）**，已提供 Apple Silicon / arm64 静默与留提示补丁；该构建的 Intel 补丁尚未适配。4.2.1 的补丁地址与 4.2.0 不同，以构建号为准。其他未收录构建建议从[微信官网](https://mac.weixin.qq.com/)更新到已收录版本，再重新打补丁。官网版和 App Store 版的补丁都以各自的构建号为准，即使显示的版本相同，也不能互套地址。
+**官网版 4.2.1** 已收录 4.2.1.100（270692）和 4.2.1.12（270604），均限 Apple Silicon 原生 arm64。请按构建号确认，不能仅凭版本号匹配 App Store、Intel 或其他构建。使用 `--release` 查询时按点分段匹配，`4.2.1` 不会匹配 `4.2.10`。
+
+本次核对的[腾讯官网 4.2.1 安装包](https://dldir1v6.qq.com/weixin/Universal/Mac/WeChatMac_4.2.1.dmg)为 270692，SHA-256 为 `97c7e88c013313627ea143723d1766241ae9640d0c27074ac234364de81b87f9`。该地址的文件可能随时间变化。
 
 270100 的定位样本是 2026-09-24 从[官网下载地址](https://dldir1.qq.com/weixin/Universal/Mac/WeChatMac.dmg)取得的安装包（2026-09-18 发布），SHA-256 为 `b73319ea3ef7f5f2f6f1403b0bed87ac75b5f5b70f0951ea61bad2d9449857f8`。269631 的定位样本来自[腾讯官方安装包](https://dldir1.qq.com/weixin/Universal/Mac/xWeChatMac_universal_4.1.13.63_269631.dmg)，SHA-256 为 `b247b2cc9dd2122024d6facf9f3c464f2564f106266851d439853bacc7013de9`。270134 的定位样本是 2026-10-10 从腾讯官方地址 `https://dldir1.qq.com/weixin/Universal/Mac/xWeChatMac_universal_4.1.15.54_270134.dmg` 取得的安装包，SHA-256 为 `a51d3f1bc7f47f204865270659806ed32fbb0ff3acade9b8952d4d403682a0b9`；270102 的样本是 `xWeChatMac_universal_4.1.15.22_270102.dmg`，SHA-256 为 `d87de447a43cd2d59aef441d3a8b32aad255427289581afcffc90aee0735dfc2`。270115 的定位样本是 2026-10-15 从 [Mac App Store](https://apps.apple.com/cn/app/id836500024)（中国区，App ID `836500024`）安装的 4.1.15（`CFBundleVersion` 270115），App Store 只提供当前版本，无法按构建号下载历史版本，核对前请先用 `wechattweak versions` 确认构建号；样本为打补丁前自动留存的 `wechat.dylib.270115.bak`（Apple Mac OS Application Signing 签名，Team ID `5A4RE8SF68`），整份 universal dylib 的 SHA-256 为 `960222a9872c89a8ce14567427f2bb3e715435adbbd8723465ff7c253bb8fb30`，其中原始 arm64 切片（`lipo -thin arm64`，fat 偏移 `181452800`，长 `169368160` 字节）的 SHA-256 为 `6d3feb56043cb63d2ff3f77aa32115abbfe7a2f28b3ab1ab59886ee625703e4b`。使用 GUI 的用户联网退出并重开 WeChatUnrevoke 即可刷新补丁库，无需为此次配置更新重新安装 GUI。微信升级会清除补丁，升级后仍需重新开启并检查保护。
 
 | 构建号 | 微信版本 | 防撤回 | 阻止自动更新 |
 | --- | --- | :---: | :---: |
+| 270692 | 4.2.1.100 官网版，arm64 | 原包签名通过。独立库副本已验证两种变体、重复写入和逐字节还原，未使用真实账号实测 | 8 项原始数据已核对 |
 | 270604 | 4.2.1.12 官网版，arm64 | 官方安装包临时副本上验证静默、留提示、重复写入、恢复和严格签名；补丁点全部还原为原始字节。真实聊天撤回待账号实测 | 8 个更新点，写入后体检通过 |
 | 270416 | 4.2.0，arm64（安装包未公开存档） | 贡献者真机验证（PR #12）。`keeptip` 对本人撤回保留真实 ID、按微信原生处理，他人撤回仍清零 ID 保留消息和提示；英文界面的本人撤回待复测 | 8 个更新点（贡献者定位） |
 | 270390 | 4.2.0.54 官网版，arm64 + Intel | 贡献者在开启 SIP 的 Mac 上验证静默、留提示、双向切换、严格签名校验和还原（PR #13），合并后在官方安装包副本上复跑通过；Intel 仅 keeptip。真实聊天撤回待实测 | 两架构各 8 处，写入后体检通过 |

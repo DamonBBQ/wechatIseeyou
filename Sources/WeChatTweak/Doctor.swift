@@ -62,7 +62,7 @@ struct Doctor {
         var model: String?
         /// true for M2 / M2 Pro / M2 Max / M2 Ultra hardware.
         var isM2: Bool
-        /// false → config.json knows this build, but has no anti-revoke patch points for `hostArch`.
+        /// True only for builds with at least one recorded variant for the host architecture.
         var archSupported: Bool
         var appPath: String
         /// `CFBundleIdentifier` of the inspected bundle; `com.tencent.xinWeChat` unless it is a copy.
@@ -74,7 +74,7 @@ struct Doctor {
         var configTargets: [String]
         var sip: SIP
         var running: Bool
-        /// false → the patch must run with sudo.
+        /// A read-only volume cannot be written even with admin privileges.
         var writable: Bool
         /// What the filesystem itself puts in the way of a write (`WriteAccess.Blocker` raw values:
         /// needsAdmin / immutable / aclDeny / readOnlyVolume). Empty when nothing does. App Management
@@ -146,8 +146,9 @@ struct Doctor {
         lines.append("Running:      \(running ? "yes — quit it before patching" : "no")")
         let dylib = app.appendingPathComponent(Command.dylibBinary)
         let writable = fm.isWritableFile(atPath: app.path) && (!fm.fileExists(atPath: dylib.path) || fm.isWritableFile(atPath: dylib.path))
-        lines.append("Writable:     \(writable ? "yes — no sudo needed" : "no — run patch with sudo")")
         let access = WriteAccess.inspect(app: app)
+        let readOnly = access.blockers.contains(.readOnlyVolume)
+        lines.append("Writable:     " + (readOnly ? "no — read-only volume" : (writable ? "yes" : "no")))
         let accessAdvice = WriteAccess.advice(access, app: app)
         if !access.blockers.isEmpty {
             lines.append("Write access: \(access.codes)")
@@ -260,8 +261,10 @@ struct Doctor {
         let updateImpossible = updateNotApplicable || updateUnavailable
         // Anti-revoke is the product: if neither revoke variant has patch points for this
         // Mac's architecture, the build is unsupported *here*, whatever the other slice has.
-        let revokeArchMissing = config != nil && silent == nil && keeptip == nil
-            && !archMissing.isDisjoint(with: [Command.silentRevokeIdentifier, Command.keeptipRevokeIdentifier])
+        var availableVariants: [String] = []
+        if keeptip != nil { availableVariants.append(PatchVariant.keeptip.rawValue) }
+        if silent != nil { availableVariants.append(PatchVariant.silent.rawValue) }
+        let revokeArchMissing = config != nil && availableVariants.isEmpty
         if revokeArchMissing {
             lines.append("Architecture: \(hostArch.rawValue) — no anti-revoke patch points for this architecture in build \(version ?? "?")")
         }
@@ -305,6 +308,9 @@ struct Doctor {
         } else if revokeOn != nil && updateImpossible {
             overall = .antiRevokeOnly
             verdict.append("✅ Anti-revoke (\(revokeOn!)) is applied. Update block: \(updateSource). The only real test of anti-revoke is receiving a recalled message.")
+        } else if readOnly {
+            overall = (revokeOn == nil && update != .patched) ? .unprotected : .partial
+            verdict.append("Read-only volume. This report describes the selected copy only. Check the installed app separately.")
         } else {
             overall = (revokeOn == nil && update != .patched) ? .unprotected : .partial
             var todo: [String] = []
@@ -332,7 +338,7 @@ struct Doctor {
             chip: host.chip,
             model: host.model,
             isM2: host.isM2,
-            archSupported: !revokeArchMissing,
+            archSupported: !availableVariants.isEmpty,
             appPath: app.path,
             bundleID: bundleID,
             isCopy: isCopy,
@@ -341,7 +347,7 @@ struct Doctor {
             configTargets: config?.targets.map(\.identifier) ?? [],
             sip: sip,
             running: running,
-            writable: writable,
+            writable: writable && !readOnly,
             writeBlockers: access.blockers.map(\.rawValue),
             writeAccess: access.items,
             signature: signature,
@@ -349,9 +355,7 @@ struct Doctor {
             entitlementKeyCount: mainEnts?.count ?? 0,
             antiRevokeSilent: silent?.rawValue,
             antiRevokeKeeptip: keeptip?.rawValue,
-            availableVariants: [(PatchVariant.keeptip, Command.keeptipRevokeIdentifier), (PatchVariant.silent, Command.silentRevokeIdentifier)]
-                .filter { pair in config.map { Command.supports(hostArch, $0.targets.filter { $0.identifier == pair.1 }) } ?? false }
-                .map(\.0.rawValue),
+            availableVariants: availableVariants,
             updateBlock: updateNotApplicable ? "notApplicable" : (updateUnavailable ? "unavailable" : update?.rawValue),
             updateSource: updateSource,
             sparkle: sparkle,

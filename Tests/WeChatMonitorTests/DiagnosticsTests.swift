@@ -44,6 +44,19 @@ final class DiagnosticsTests: XCTestCase {
         XCTAssertEqual(catalog.filter("", arch: "x86_64").first?.features, ["留提示防撤回"])
     }
 
+    func testReleaseFilteringUsesComponentBoundariesAndArchitecture() throws {
+        let catalog = try JSONDecoder().decode(Catalog.self, from: Data("""
+        {"rows":[
+          {"build":"270604","release":"4.2.1.12","arch":"arm64","targets":["revoke"]},
+          {"build":"other","release":"4.2.10.2","arch":"arm64","targets":[]},
+          {"build":"older","arch":"arm64","targets":[]}]}
+        """.utf8))
+        XCTAssertEqual(catalog.filter(" 4.2.1 ", arch: "").map(\.build), ["270604"])
+        XCTAssertEqual(catalog.filter("4.2.1.12", arch: "arm64").count, 1)
+        XCTAssertTrue(catalog.filter("4.2.1", arch: "x86_64").isEmpty)
+        XCTAssertEqual(catalog.filter("older", arch: "").count, 1)
+    }
+
     func testMissingAndUnknownStatesRemainDistinct() {
         XCTAssertEqual(Diagnosis.state(nil), "无配置")
         XCTAssertEqual(Diagnosis.state("notApplicable"), "不适用")

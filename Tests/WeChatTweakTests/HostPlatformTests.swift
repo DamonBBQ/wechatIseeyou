@@ -65,6 +65,15 @@ final class HostPlatformTests: XCTestCase {
         XCTAssertEqual(host.summary, "Apple M2 Pro (Mac14,12) — arm64, Apple Silicon")
     }
 
+    func testRestrictedProbeFallsBackToChipBrand() {
+        for chip in ["Apple M2 Pro", "Intel Core i7"] {
+            let host = HostPlatform.current(environment: [:]) { key in
+                key == "machdep.cpu.brand_string" ? chip : nil
+            }
+            XCTAssertEqual(host.architecture, chip == "Apple M2 Pro" ? .arm64 : .x86_64)
+        }
+    }
+
     func testLiveProbeReadsArm64CapabilityAsInteger() {
         var value: Int32 = 0
         var size = MemoryLayout<Int32>.size

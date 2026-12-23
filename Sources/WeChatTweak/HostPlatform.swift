@@ -33,7 +33,11 @@ struct HostPlatform {
            let architecture = Config.Arch(rawValue: forced) {
             return HostPlatform(architecture: architecture, chip: chip, model: model)
         }
-        let architecture: Config.Arch = sysctl("hw.optional.arm64") == "1" ? .arm64 : .x86_64
+        // Some restricted environments hide the hardware capability sysctl.
+        // Preserve explicit overrides and use the chip brand only as a fallback.
+        let arm64 = sysctl("hw.optional.arm64").map { $0 == "1" }
+            ?? (chip?.lowercased().hasPrefix("apple m") == true)
+        let architecture: Config.Arch = arm64 ? .arm64 : .x86_64
         return HostPlatform(architecture: architecture, chip: chip, model: model)
     }
 

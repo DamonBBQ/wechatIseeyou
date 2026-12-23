@@ -21,6 +21,17 @@ final class VersionCatalogTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(VersionCatalog.self, from: data), catalog)
     }
 
+    func testReleaseFilterDoesNotSubstituteForBuildOrArchitecture() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("config.json")
+        let configs = try JSONDecoder().decode([Config].self, from: Data(contentsOf: url))
+        let rows = VersionCatalog(configs, arch: .arm64, release: "4.2.1").rows
+        XCTAssertEqual(rows.first(where: { $0.build == "270604" })?.release, "4.2.1.12")
+        XCTAssertFalse(rows.contains(where: { $0.build == "270416" }))
+        XCTAssertTrue(VersionCatalog(configs, build: "270604", arch: .x86_64, release: "4.2.1").rows.isEmpty)
+        XCTAssertTrue(VersionCatalog(configs, build: "270604", release: "4.2.1.1").rows.isEmpty)
+    }
+
     func testExactFilters() throws {
         let configs = try fixture()
         XCTAssertTrue(VersionCatalog(configs, build: "12").rows.isEmpty)

@@ -68,7 +68,9 @@ final class Monitor: ObservableObject {
         app = selected
         Task {
             await refresh()
-            if snapshot != nil { UserDefaults.standard.set(app.path, forKey: "selectedApp") }
+            if snapshot?.status.readOnlyVolume == false {
+                UserDefaults.standard.set(app.path, forKey: "selectedApp")
+            }
         }
     }
 

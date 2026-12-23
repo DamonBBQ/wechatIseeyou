@@ -13,7 +13,7 @@ A command-line tool for modifying the WeChat client on macOS.
 > `Contents/Resources/wechat.dylib`. **This fork does**: it locates the 4.x patch points, verifies the original
 > bytes before writing anything, and re-signs the bundle **keeping its entitlements** (a bare
 > `codesign --deep --sign -` strips them, and WeChat then refuses to launch on any machine with SIP on).
-> Anti-recall + auto-updater block for selected WeChat builds through `270416` (4.x patches: arm64; Intel for 4.2.0 builds 270390 / 270388 / 270353 / 270352 / 270348 / 270345 and 270135 / 270134 / 270102).
+> Anti-recall + auto-updater block for selected WeChat builds through `270692` (4.x patches: arm64; Intel for 4.2.0 builds 270390 / 270388 / 270353 / 270352 / 270348 / 270345 and 270135 / 270134 / 270102).
 > Prefer a GUI? → **[Unrevoke](https://github.com/zengtianli/WeChatUnrevoke)**.
 
 ---
@@ -23,7 +23,7 @@ A command-line tool for modifying the WeChat client on macOS.
 Open `wechatIseeyou.app` on macOS 12 or later. This Chinese-language SwiftUI app runs read-only checks locally using the bundled CLI and configuration. It starts with `/Applications/WeChat.app` and remembers a different selection after a successful check.
 
 - **Overview** shows the installed version, build, host architecture, running state and diagnostic findings. Press ⌘R to refresh. A 4.x version matching a legacy main-executable record gets a separate warning.
-- **Compatibility** filters the bundled catalog by partial build number and architecture, even without WeChat installed.
+- **Compatibility** filters the bundled catalog by release (e.g. `4.2.1`), partial build number and architecture. Some older rows only have build numbers. Checking a read-only disk image preserves the previously selected installation.
 - **Report** shows signing, entitlements, SIP and write access. Copy or export the original JSON. Review paths, machine and signature details before sharing.
 
 Build from the repository root using Swift 6. Rebuild to include changes to `config.json`. The app targets the build machine's architecture and is ad-hoc signed for local use without Apple notarization.
@@ -39,7 +39,8 @@ Run these commands from the repository root for offline queries without WeChat i
 
 ```sh
 wechattweak versions -c config.json --details
-wechattweak versions -c config.json --build 270604 --arch arm64
+wechattweak versions -c config.json --release 4.2.1 --arch arm64
+wechattweak versions -c config.json --build 270692 --json
 wechattweak versions -c config.json --arch x86_64 --json
 ```
 
@@ -57,7 +58,7 @@ and uses this repository's `config.json` patch database (so the installed app ca
 > **How this fork relates to upstream**: upstream [sunnyyoung/WeChatTweak](https://github.com/sunnyyoung/WeChatTweak)
 > (13.8k★, 1.6k forks) **has had no commits since February 2026**, while WeChat 4.x moved all recall logic into
 > `Contents/Resources/wechat.dylib`, invalidating every patch location it knew. This fork picks up from 4.1.10 (build 268880),
-> now covering selected builds through **build 270416 (4.2.0)** (not every intervening build; the 4.x patches mainly target arm64, Intel coverage is listed per build), and adds:
+> now covering selected builds through **build 270692 (4.2.1.100)** (not every intervening build; the 4.x patches mainly target arm64, Intel coverage is listed per build), and adds:
 >
 > - Patching **a specified target dylib** (the 4.x logic is no longer in the main executable)
 > - **Original-byte verification before writing**: a wrong version produces an error instead of a blind write that damages WeChat
@@ -66,7 +67,7 @@ and uses this repository's `config.json` patch database (so the installed app ca
 
 ## Features
 
-| Feature | Description | WeChat 3.8.x | WeChat 4.x (listed builds through 270416) |
+| Feature | Description | WeChat 3.8.x | WeChat 4.x (listed builds through 270692) |
 | --- | --- | :---: | :---: |
 | **Anti-recall (silent variant)** | Recalled messages remain unchanged in the chat, with no notice | ✓ | ✓ (current release) |
 | **Anti-recall (keep-notice variant)** | Keeps others' messages and notices; handles your own recall natively | ✓ | ✓ (`--variant keeptip`, with chat verification listed by build) |
@@ -108,12 +109,16 @@ The tool matches **build numbers** (`CFBundleVersion`, the number printed by `we
 
 2026-10-21: source configuration now also includes **4.1.15.55 / 270135** for arm64 and x86_64. The official installer SHA256 is `ceea355d5c93419658f777fdd1010f9b19d14fab6dc552af9c208cddad7f248f`; this is a configuration update, not a new GUI release. The checks below for older builds remain historical evidence. Build **34888 / 4.1.7.57** is not covered: its logic is in the main executable and none of the three locator signatures matches. Compiling the same configuration does not add support.
 
-Compatibility currently targets the **latest stable release on the official WeChat website**. The official installer was checked on 2026-11-22 and is **4.2.0.54 (build 270390)**, with Apple Silicon and Intel patches. WeChat shipped several builds that all display 4.2.0; their patch addresses differ, so go by the build number. For builds not yet listed, update to this release from the [WeChat website](https://mac.weixin.qq.com/) and reapply the patch. The website and App Store editions have their own build numbers; even when they display the same version, their addresses are not interchangeable.
+**WeChat 4.2.1 website releases** include 4.2.1.100 (270692) and 4.2.1.12 (270604) on native arm64 only. Confirm the exact build for each channel and architecture. Release filters compare whole components, so `4.2.1` excludes `4.2.10`.
+
+The [Tencent 4.2.1 installer](https://dldir1v6.qq.com/weixin/Universal/Mac/WeChatMac_4.2.1.dmg) inspected for 270692 had SHA-256 `97c7e88c013313627ea143723d1766241ae9640d0c27074ac234364de81b87f9`. The file at this URL can change.
 
 The sample for build 270100 is the installer downloaded on 2026-09-24 from the [official download link](https://dldir1.qq.com/weixin/Universal/Mac/WeChatMac.dmg) (released 2026-09-18), SHA-256 `b73319ea3ef7f5f2f6f1403b0bed87ac75b5f5b70f0951ea61bad2d9449857f8`. The sample used to locate build 269631 came from the [official Tencent installer](https://dldir1.qq.com/weixin/Universal/Mac/xWeChatMac_universal_4.1.13.63_269631.dmg), with SHA-256 `b247b2cc9dd2122024d6facf9f3c464f2564f106266851d439853bacc7013de9`. The sample for build 270134 is the installer fetched on 2026-10-10 from Tencent's official address `https://dldir1.qq.com/weixin/Universal/Mac/xWeChatMac_universal_4.1.15.54_270134.dmg`, SHA-256 `a51d3f1bc7f47f204865270659806ed32fbb0ff3acade9b8952d4d403682a0b9`; the sample for 270102 is `xWeChatMac_universal_4.1.15.22_270102.dmg`, SHA-256 `d87de447a43cd2d59aef441d3a8b32aad255427289581afcffc90aee0735dfc2`. The sample for build 270115 is 4.1.15 (`CFBundleVersion` 270115) installed on 2026-10-15 from the [Mac App Store](https://apps.apple.com/cn/app/id836500024) (China storefront, App ID `836500024`). The App Store serves only the current version and cannot download older builds by number, so confirm the build with `wechattweak versions` before comparing. The sample is the `wechat.dylib.270115.bak` saved automatically before patching (signed by Apple Mac OS Application Signing, Team ID `5A4RE8SF68`); the whole universal dylib has SHA-256 `960222a9872c89a8ce14567427f2bb3e715435adbbd8723465ff7c253bb8fb30`, and its original arm64 slice (`lipo -thin arm64`, fat offset `181452800`, `169368160` bytes) has SHA-256 `6d3feb56043cb63d2ff3f77aa32115abbfe7a2f28b3ab1ab59886ee625703e4b`. GUI users can refresh the patch database by quitting and reopening WeChatUnrevoke while online; this configuration update does not require reinstalling the GUI. WeChat upgrades remove the patch, so re-enable and check protection after upgrading.
 
 | Build | WeChat version | Anti-recall | Block automatic updates |
 | --- | --- | :---: | :---: |
+| 270692 | 4.2.1.100 website edition, arm64 | Verified original signature, both variants, repeated writes and byte-for-byte recovery on an isolated library copy. Live chats untested. | Eight entries checked against original |
+| 270604 | 4.2.1.12 website edition, arm64 | Both variants and recovery tested on a copy. Live chats untested. | Eight entries |
 | 270416 | 4.2.0, arm64 (installer not publicly archived) | Verified by the contributor on a real install (PR #12). `keeptip` keeps the real ID for your own recall so WeChat handles it natively; others still get ID zero to retain the message and notice. Your own recall on an English UI awaits a real-chat check | 8 updater points (located by the contributor) |
 | 270390 | 4.2.0.54 website edition, arm64 + Intel | Both variants, switching in either direction, strict signature verification and restoration verified by the contributor on a Mac with SIP enabled (PR #13) and re-run on a copy of the official installer after merging; Intel supports keeptip only. Real chat recalls still need testing | 8 points per architecture, diagnosed as patched |
 | 270388 | 4.2.0.52 website edition, arm64 + Intel | On a copy of the official installer: both variants written, re-applied and switched both ways, diagnostics and strict signature verification passed, every patch point byte-identical to the original after restoring; Intel supports keeptip only. Real chat and Intel hardware untested | 8 points per architecture, diagnosed as patched |

@@ -4,6 +4,7 @@ struct Catalog: Decodable, Sendable {
     struct Row: Decodable, Sendable {
         let build, arch: String
         let targets: [String]
+        let release: String?
 
         var features: [String] {
             var labels: [String] = []
@@ -27,7 +28,12 @@ struct Catalog: Decodable, Sendable {
 
     func filter(_ query: String, arch: String) -> [Row] {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return rows.filter { (arch.isEmpty || $0.arch == arch) && (term.isEmpty || $0.build.contains(term)) }
+        return rows.filter { row in
+            guard arch.isEmpty || row.arch == arch else { return false }
+            if term.isEmpty || row.build.contains(term) { return true }
+            guard let release = row.release else { return false }
+            return release == term || release.hasPrefix(term + ".")
+        }
     }
 }
 
@@ -36,6 +42,8 @@ struct Diagnosis: Decodable, Sendable {
     let build, fullVersion, shortVersion, chip, model: String?
     let running, configKnown, archSupported, entitlementsOk, writable: Bool
     let configUsesDylib: Bool?
+    let writeBlockers: [String]?
+    var readOnlyVolume: Bool { writeBlockers?.contains("readOnlyVolume") == true }
     let entitlementKeyCount: Int
     let antiRevokeSilent, antiRevokeKeeptip, updateBlock: String?
 

@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2.9.0 — 未发布
+
+- 诊断先核对构建号、配置记录的安装来源、微信版本与架构。来源标注来自已有的样本记录，旧记录可能未标注。应用根据 App Store 收据文件是否存在推断来源，不读取收据内容。
+- `doctor --json` 增加 `compatibility` 和可选的 `catalog_channel`、`catalog_release`。值为 `matched` 时才检查功能状态；其他结果为 `missingBuild`、`unknownBuild`、`channelMismatch`、`versionMismatch` 或 `unsupportedArch`。
+- `versions --details` 和 `versions --json` 增加来源信息。图形界面区分未检测、未检测到修改和检测到修改。文件变化不能证明真实聊天效果。
+- 应用回到前台及前台每 30 秒检查安装文件是否发生变化，变更时重新诊断。新增精简诊断摘要，不含路径、设备型号和签名信息。
+- 仅使用模拟信息测试 App Store 4.2.1.35（270627）未收录时的提示。未新增该构建的功能配置。
+
 ## 2.8.0 — 2026-12-23
 
 - 官网版微信 4.2.1.100（270692）新增 arm64 配置，保留 4.2.1.12（270604）原有记录。未收录 4.2.1 的 Intel 配置。

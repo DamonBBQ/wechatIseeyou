@@ -2,6 +2,7 @@
   {
     "version": "270692",
     "release": "4.2.1.100",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -95,6 +96,7 @@
   {
     "version": "270604",
     "release": "4.2.1.12",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -328,6 +330,7 @@
   {
     "version": "270390",
     "release": "4.2.0.54",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -497,6 +500,7 @@
   {
     "version": "270388",
     "release": "4.2.0.52",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -645,6 +649,7 @@
   {
     "version": "270353",
     "release": "4.2.0.17",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -793,6 +798,7 @@
   {
     "version": "270352",
     "release": "4.2.0.16",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -941,6 +947,7 @@
   {
     "version": "270348",
     "release": "4.2.0.12",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -1089,6 +1096,7 @@
   {
     "version": "270345",
     "release": "4.2.0.9",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -1237,6 +1245,7 @@
   {
     "version": "270135",
     "release": "4.1.15.55",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -1385,6 +1394,7 @@
   {
     "version": "270134",
     "release": "4.1.15.54",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -1626,6 +1636,7 @@
   {
     "version": "270115",
     "release": "4.1.15.35",
+    "channel": "appStore",
     "targets": [
       {
         "identifier": "revoke",
@@ -1666,6 +1677,7 @@
   {
     "version": "270102",
     "release": "4.1.15.22",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -1814,6 +1826,7 @@
   {
     "version": "270100",
     "release": "4.1.15",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -2000,6 +2013,7 @@
   {
     "version": "269631",
     "release": "4.1.13.63",
+    "channel": "direct",
     "targets": [
       {
         "identifier": "revoke",
@@ -2504,6 +2518,7 @@
   {
     "version": "269602",
     "release": "4.1.13",
+    "channel": "appStore",
     "targets": [
       {
         "identifier": "revoke",

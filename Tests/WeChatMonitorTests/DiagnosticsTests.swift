@@ -18,7 +18,7 @@ final class DiagnosticsTests: XCTestCase {
         let snapshot = try Snapshot(data)
         XCTAssertEqual(snapshot.json, data)
         XCTAssertEqual(snapshot.status.version, "4.1.5.26")
-        XCTAssertTrue(snapshot.status.needsVersionCheck)
+        XCTAssertEqual(snapshot.status.match, "versionMismatch")
         XCTAssertEqual(snapshot.status.summary.title, "签名授权需检查")
         XCTAssertEqual(snapshot.status.antiRevokeKeeptip, "pristine")
         XCTAssertNil(snapshot.status.antiRevokeSilent)
@@ -27,7 +27,7 @@ final class DiagnosticsTests: XCTestCase {
     func testUnknownBuildDoesNotClaimCoverage() throws {
         let unknown = report.replacingOccurrences(of: "\"config_known\":true", with: "\"config_known\":false")
         let status = try Snapshot(Data(unknown.utf8)).status
-        XCTAssertFalse(status.needsVersionCheck)
+        XCTAssertEqual(status.match, "unknownBuild")
         XCTAssertEqual(status.coverage, "构建号未收录")
         XCTAssertThrowsError(try Snapshot(Data("{}".utf8)))
     }

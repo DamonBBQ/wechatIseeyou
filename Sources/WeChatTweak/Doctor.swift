@@ -21,6 +21,30 @@
 import Foundation
 
 struct Doctor {
+    /// Match the selected installation before inspecting any feature state.
+    /// A catalog match never by itself implies an enabled feature.
+    enum Compatibility: String, Encodable {
+        case matched, missingBuild, unknownBuild, channelMismatch, versionMismatch, unsupportedArch
+
+        static func check(build: String?, config: Config?, release: String?, channel: String,
+                          arch: Config.Arch) -> Self {
+            guard let build, !build.isEmpty else { return .missingBuild }
+            guard let config, config.version == build else { return .unknownBuild }
+            if let expected = config.channel, expected != channel { return .channelMismatch }
+            if let release, !release.isEmpty {
+                if release.hasPrefix("4.") && !Command.isWeChat4(config) { return .versionMismatch }
+                if let known = config.release, known != release,
+                   !known.hasPrefix(release + "."), !release.hasPrefix(known + ".") {
+                    return .versionMismatch
+                }
+            }
+            let variants = config.targets.filter {
+                $0.identifier == Command.silentRevokeIdentifier || $0.identifier == Command.keeptipRevokeIdentifier
+            }
+            return Command.supports(arch, variants) ? .matched : .unsupportedArch
+        }
+    }
+
     enum SIP: String, Encodable { case enabled, disabled, unknown }
 
     /// Machine-readable result of one doctor pass. Field names are snake_case on the wire
@@ -70,6 +94,9 @@ struct Doctor {
         /// true → a second WeChat made by `clone` (own bundle identifier, own data).
         var isCopy: Bool
         var configKnown: Bool
+        var compatibility: Compatibility
+        var catalogChannel: String?
+        var catalogRelease: String?
         var configUsesDylib: Bool? = nil
         var configTargets: [String]
         var sip: SIP
@@ -132,10 +159,15 @@ struct Doctor {
         let config = configs.first { $0.version == version }
         let versions = Command.bundleVersions(app: app)
         let channel = Command.installChannel(app: app)
+        let compatibility = Compatibility.check(build: version, config: config,
+            release: versions.full ?? versions.short, channel: channel, arch: hostArch)
         lines.append("WeChat build: \(version ?? "unknown")  (\(app.path))")
         lines.append("Version:      \(versions.full ?? versions.short ?? "unknown")  channel=\(channel)  arch=\(hostArch.rawValue)")
         lines.append("Platform:     \(host.summary)")
-        lines.append("config.json:  \(config == nil ? "NO entry for this build" : "matched (\(config!.targets.map(\.identifier).joined(separator: ", ")))")")
+        lines.append("Compatibility: \(compatibility.rawValue)")
+        if let config {
+            lines.append("Catalog:      build \(config.version)  release=\(config.release ?? "unknown")  channel=\(config.channel ?? "unknown")")
+        }
 
         // 2. SIP
         let sip = sipStatus()
@@ -200,12 +232,12 @@ struct Doctor {
 
         // 6. patch state
         var silent: Patcher.State?, keeptip: Patcher.State?, update: Patcher.State?
-        var updateSource = "config.json"
+        var updateSource = compatibility == .matched ? "config.json" : "not checked"
         var updateNotApplicable = false
         var updateUnavailable = false
         // Targets that exist for this build but carry no entry for the slice this Mac runs.
         var archMissing: Set<String> = []
-        if let config {
+        if compatibility == .matched, let config {
             func state(of identifier: String) -> Patcher.State? {
                 guard let t = config.targets.first(where: { $0.identifier == identifier }) else { return nil }
                 // Judge the slice this Mac executes. The other slice being patched (or not)
@@ -264,11 +296,6 @@ struct Doctor {
         var availableVariants: [String] = []
         if keeptip != nil { availableVariants.append(PatchVariant.keeptip.rawValue) }
         if silent != nil { availableVariants.append(PatchVariant.silent.rawValue) }
-        let revokeArchMissing = config != nil && availableVariants.isEmpty
-        if revokeArchMissing {
-            lines.append("Architecture: \(hostArch.rawValue) — no anti-revoke patch points for this architecture in build \(version ?? "?")")
-        }
-
         // 7. verdict — one decision, rendered twice (text + Status.overall)
         var verdict: [String] = []
         switch sip {
@@ -286,19 +313,14 @@ struct Doctor {
         var overall: Status.Overall
         var nextCommand: String?
 
+        if compatibility != .matched {
+            verdict.append("Compatibility: \(compatibility.rawValue) — \(channel) build \(version ?? "unknown") on \(hostArch.rawValue). Feature state was not checked. Do not substitute another build.")
+        }
         if stripped {
             overall = .brokenBundle
-            if sip == .enabled {
-                verdict.append("❌ Bundle has lost its entitlements — WeChat will not start on this machine. Reinstall WeChat from https://mac.weixin.qq.com first, then run patch.")
-            } else {
-                verdict.append("⚠️ Bundle has lost its entitlements (old resign flow). It runs only because SIP is off; sandbox/camera/mic/app-group grants are gone. Reinstall WeChat from https://mac.weixin.qq.com, then run patch.")
-            }
-        } else if config == nil {
+            verdict.append("Required entitlements are missing or unreadable. Verify the app signature and installation source.")
+        } else if compatibility != .matched {
             overall = .unsupportedBuild
-            verdict.append("❌ Build \(version ?? "?") is not in config.json. From the repo: python3 tools/sync_ref.py && python3 tools/locate_revoke.py --append && python3 tools/locate_update.py --append && swift build -c release")
-        } else if revokeArchMissing {
-            overall = .unsupportedBuild
-            verdict.append("❌ Build \(version ?? "?") is supported on the other architecture only: config.json has no \(hostArch.rawValue) anti-revoke patch points for it, and this Mac runs WeChat's \(hostArch.rawValue) code. Patching would leave WeChat behaving exactly as it does now, so nothing is offered.")
         } else if unknowns {
             overall = .mixed
             verdict.append("⚠️ Some patch points hold bytes that are neither pristine nor patched — mixed builds or a foreign patch. Reinstall WeChat, then patch.")
@@ -343,6 +365,9 @@ struct Doctor {
             bundleID: bundleID,
             isCopy: isCopy,
             configKnown: config != nil,
+            compatibility: compatibility,
+            catalogChannel: config?.channel,
+            catalogRelease: config?.release,
             configUsesDylib: config.map(Command.isWeChat4),
             configTargets: config?.targets.map(\.identifier) ?? [],
             sip: sip,

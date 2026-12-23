@@ -6,6 +6,7 @@ struct VersionCatalog: Codable, Equatable {
         let arch: String
         let targets: [String]
         var release: String?
+        var channel: String?
     }
 
     let rows: [Row]
@@ -24,7 +25,7 @@ struct VersionCatalog: Codable, Equatable {
             }
             for key in groups.keys.sorted() {
                 result.append(Row(build: config.version, arch: key,
-                                  targets: groups[key, default: []].sorted(), release: config.release))
+                                  targets: groups[key, default: []].sorted(), release: config.release, channel: config.channel))
             }
         }
         rows = result

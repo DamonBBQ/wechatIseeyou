@@ -1,6 +1,6 @@
 # wechatIseeyou
 
-A macOS utility for checking and managing WeChat installations. **2.8.0** adds Apple Silicon support for the **4.2.1.100 website build (270692)**.
+A macOS utility for checking and managing WeChat installations. The **2.9.0 source build** checks the install channel and version. The public ZIP below is 2.8.0.
 
 **[Download 2.8.0 for Apple Silicon (arm64) · ZIP](https://github.com/DamonBBQ/wechatIseeyou/releases/download/2.8.0/wechatIseeyou-2.8.0-arm64.zip)** · [Release notes and SHA-256](https://github.com/DamonBBQ/wechatIseeyou/releases/tag/2.8.0)
 
@@ -32,7 +32,9 @@ The bundle includes the command-line tool and an offline catalog.
 | Diagnostics | Check signing, entitlements, SIP and write access. Copy or export JSON. |
 | Command line | On supported builds, manage silent or keep-notice anti-recall, update blocking, additional instances and restoration. |
 
-The Chinese-language GUI runs read-only checks locally. After building, use these commands to query the catalog and inspect the installed app.
+The GUI runs local read-only checks. Installing it does not enable anti-recall. **App Store build 270627 (4.2.1.35) is not in the catalog.** Website configurations do not apply to it.
+
+The 2.9.0 app checks for installation changes on activation and every 30 seconds in the foreground. It reruns diagnostics after changes. Choose “复制诊断摘要” in the report to copy a summary without paths, device model or signing details. After building, try these commands.
 
 ```sh
 .build/release/wechattweak versions --release 4.2.1 --arch arm64
@@ -53,6 +55,7 @@ Check the **build and architecture** together. The 4.2.1 entries cover Apple Sil
 
 | Version | Highlights |
 | --- | --- |
+| 2.9.0 (source) | Channel and version checks, automatic rechecks and a shareable diagnostic summary |
 | 2.8.0 | Added build 270692, release search and separate handling of read-only disk images |
 | 2.7.0 | Introduced the native SwiftUI app and diagnostic exports |
 | 2.6.0 | Added offline lookup, architecture filters and JSON output |

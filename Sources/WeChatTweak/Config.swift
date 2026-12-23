@@ -138,13 +138,16 @@ struct Config: Decodable {
     let version: String
     /// Optional About-window version. Only the build number selects a configuration.
     let release: String?
+    /// Documented sample origin. Older catalog records may have no channel.
+    let channel: String?
     let targets: [Target]
 
     /// Decodable-only in production (config.json is the source), but `--auto-locate`
     /// and the tests need to build one in memory.
-    init(version: String, release: String? = nil, targets: [Target]) {
+    init(version: String, release: String? = nil, channel: String? = nil, targets: [Target]) {
         self.version = version
         self.release = release
+        self.channel = channel
         self.targets = targets
     }
 

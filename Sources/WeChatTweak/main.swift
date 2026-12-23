@@ -58,9 +58,9 @@ extension Tweak {
                 } else if catalog.rows.isEmpty {
                     print("No matching release, build and architecture in config.")
                 } else {
-                    print("BUILD\tARCH\tTARGETS\tRELEASE")
+                    print("BUILD\tARCH\tTARGETS\tRELEASE\tCHANNEL")
                     for row in catalog.rows {
-                        print([row.build, row.arch, row.targets.joined(separator: ", "), row.release ?? "-"].joined(separator: "\t"))
+                        print([row.build, row.arch, row.targets.joined(separator: ", "), row.release ?? "-", row.channel ?? "-"].joined(separator: "\t"))
                     }
                 }
             } else {
@@ -353,7 +353,7 @@ struct Tweak: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "wechattweak",
         abstract: "A command-line tool for tweaking WeChat.",
-        version: "2.8.0",
+        version: "2.9.0",
         subcommands: [
             Versions.self,
             Patch.self,

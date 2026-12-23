@@ -40,6 +40,13 @@ final class Monitor: ObservableObject {
     @Published var search = ""
     @Published var arch = ""
     private let engine = Engine()
+    private var lastCheck: InstallationStamp?
+    @Published var changeNotice: String?
+
+    func checkForUpdate() async {
+        guard !busy, let lastCheck, lastCheck != InstallationStamp(app) else { return }
+        await refresh()
+    }
 
     func refresh() async {
         guard !busy else { return }
@@ -47,12 +54,32 @@ final class Monitor: ObservableObject {
         defer { busy = false }
         notice = nil
         error = nil
+        changeNotice = nil
+        let before = InstallationStamp(app)
+        let previous = snapshot?.status
+        let changed = lastCheck != nil && lastCheck != before && lastCheck?.path == app.path
+        if changed { snapshot = nil }
+        lastCheck = before
         if catalog == nil {
             do { catalog = try await engine.catalog() }
             catch { catalogError = error.localizedDescription }
         }
-        do { snapshot = try await engine.inspect(app) }
-        catch {
+        do {
+            let fresh = try await engine.inspect(app)
+            guard before == InstallationStamp(app) else {
+                snapshot = nil
+                error = "检查期间微信文件发生变化，已丢弃旧结果。请稍后重新检查。"
+                return
+            }
+            snapshot = fresh
+            if changed {
+                if let old = previous?.build, let new = fresh.status.build, old != new {
+                    changeNotice = "微信构建号从 \(old) 变为 \(new)，已重新检查兼容性。"
+                } else {
+                    changeNotice = "检测到微信文件变化，已重新检查兼容性。"
+                }
+            }
+        } catch {
             snapshot = nil
             self.error = error.localizedDescription
         }
@@ -119,6 +146,10 @@ struct Dashboard: View {
                     .keyboardShortcut("r")
                     .disabled(monitor.busy)
                 }
+                if let changed = monitor.changeNotice {
+                    Label(changed, systemImage: "arrow.triangle.2.circlepath")
+                        .font(.callout).foregroundColor(.sea)
+                }
                 if monitor.page == .catalog {
                     CatalogView(monitor: monitor)
                 } else if let snapshot = monitor.snapshot {
@@ -145,7 +176,17 @@ struct Dashboard: View {
             .background(scheme == .light ? Color(red: 0.957, green: 0.966, blue: 0.976) : Color(nsColor: .windowBackgroundColor))
         }
         .tint(.sea)
-        .task { await monitor.refresh() }
+        .task {
+            await monitor.refresh()
+            while !Task.isCancelled {
+                do { try await Task.sleep(nanoseconds: 30_000_000_000) }
+                catch { break }
+                if NSApp.isActive { await monitor.checkForUpdate() }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await monitor.checkForUpdate() }
+        }
     }
 
     private var sidebar: some View {

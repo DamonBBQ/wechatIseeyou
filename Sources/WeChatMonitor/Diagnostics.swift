@@ -4,7 +4,7 @@ struct Catalog: Decodable, Sendable {
     struct Row: Decodable, Sendable {
         let build, arch: String
         let targets: [String]
-        let release: String?
+        let release, channel: String?
 
         var features: [String] {
             var labels: [String] = []
@@ -41,6 +41,7 @@ struct Diagnosis: Decodable, Sendable {
     let overall, hostArch, installChannel, sip, signature: String
     let build, fullVersion, shortVersion, chip, model: String?
     let running, configKnown, archSupported, entitlementsOk, writable: Bool
+    let compatibility, catalogRelease, catalogChannel: String?
     let configUsesDylib: Bool?
     let writeBlockers: [String]?
     var readOnlyVolume: Bool { writeBlockers?.contains("readOnlyVolume") == true }
@@ -49,34 +50,88 @@ struct Diagnosis: Decodable, Sendable {
 
     var version: String { fullVersion ?? shortVersion ?? "未知" }
 
-    // A build number alone can match a legacy record even for a 4.x app.
-    var needsVersionCheck: Bool {
-        configKnown && configUsesDylib == false && version.hasPrefix("4.")
+    static func channelName(_ value: String?) -> String {
+        switch value {
+        case "appStore": return "App Store"
+        case "direct": return "独立安装"
+        default: return "来源未标注"
+        }
     }
 
+    var source: String { Self.channelName(installChannel) }
+
+    // Older JSON reports do not include the compatibility field.
+    var match: String {
+        if let compatibility { return compatibility }
+        guard let build, !build.isEmpty else { return "missingBuild" }
+        if !configKnown { return "unknownBuild" }
+        if configUsesDylib == false && version.hasPrefix("4.") { return "versionMismatch" }
+        return archSupported ? "matched" : "unsupportedArch"
+    }
+
+    var canInspect: Bool { match == "matched" && configKnown && archSupported }
     var coverage: String {
-        if !configKnown { return "构建号未收录" }
-        if needsVersionCheck { return "版本需核对" }
-        return archSupported ? "已收录此架构" : "此架构未收录"
+        switch match {
+        case "missingBuild": return "构建号无法读取"
+        case "unknownBuild": return "构建号未收录"
+        case "channelMismatch": return "安装来源不匹配"
+        case "versionMismatch": return "版本需核对"
+        case "unsupportedArch": return "此架构未收录"
+        default: return canInspect ? "配置匹配" : "待核对"
+        }
+    }
+
+    var explanation: String {
+        switch match {
+        case "missingBuild": return "请重新选择完整的微信应用。"
+        case "unknownBuild":
+            return "\(source)版 \(version)（\(build ?? "未知")）未收录。即使版本号相同，也不能套用其他构建的配置。"
+        case "channelMismatch":
+            return "检测到\(source)版，配置来源为\(Self.channelName(catalogChannel))。请核对安装来源。"
+        case "versionMismatch":
+            return "微信版本为 \(version)，配置对应\(catalogRelease ?? "旧版主程序")。请核对构建号。"
+        case "unsupportedArch": return "已收录构建 \(build ?? "未知")，但没有适用于 \(hostArch) 的防撤回配置。"
+        default: return "仅检测本地文件状态，实际聊天效果仍需验证。"
+        }
+    }
+
+    func featureState(_ value: String?) -> String {
+        canInspect ? Self.state(value) : "未检测"
     }
 
     var summary: (title: String, detail: String) {
+        if overall == "brokenBundle" {
+            return ("签名授权需检查", "未能确认主程序的必要授权。请核对签名和授权项。")
+        }
+        guard canInspect else { return (coverage, explanation) }
         switch overall {
-        case "brokenBundle": return ("签名授权需检查", "未能确认主程序的必要授权。请在诊断报告中核对签名和授权项。")
         case "mixed": return ("文件状态不一致", "部分检查结果与已知状态不符，请核对安装来源与版本。")
-        case "unsupportedBuild": return ("配置未覆盖", "当前配置库未覆盖此构建号或架构，无法确认功能状态。")
-        case "protected": return ("两项功能已启用", "已检测到防撤回和更新拦截。实际效果仍需在微信中确认。")
-        case "antiRevokeOnly": return ("防撤回已启用", "更新拦截在此版本不适用或无法检测。")
-        case "partial": return ("部分功能已启用", "防撤回与更新拦截仅有一项启用。")
-        case "unprotected": return ("未启用功能", "未检测到已启用的防撤回或更新拦截。")
+        case "protected": return ("检测到两项修改", "已检测到防撤回和更新拦截的文件变更。实际聊天效果仍需验证。")
+        case "antiRevokeOnly": return ("检测到防撤回修改", "更新拦截在此版本不适用或无法检测。")
+        case "partial":
+            if updateBlock == "patched" {
+                return ("仅检测到更新拦截", "未检测到防撤回修改。两项功能分别检查。")
+            }
+            return ("仅检测到防撤回修改", "未检测到更新拦截修改。")
+        case "unprotected": return ("未检测到功能修改", "安装本工具不会自动开启防撤回。图形界面仅提供只读检查。")
         default: return ("状态待确认", "请查看原始诊断报告。")
         }
     }
 
+    /// Whitelist only the fields needed for a compatibility report.
+    var supportSummary: String {
+        [
+            "微信 \(version)（\(build ?? "未知")） · \(source) · \(hostArch)",
+            "兼容性：\(coverage)",
+            "静默：\(featureState(antiRevokeSilent)) · 留提示：\(featureState(antiRevokeKeeptip)) · 更新拦截：\(featureState(updateBlock))",
+            "诊断：\(summary.title)"
+        ].joined(separator: "\n")
+    }
+
     static func state(_ value: String?) -> String {
         switch value {
-        case "patched": return "已启用"
-        case "pristine": return "未启用"
+        case "patched": return "检测到修改"
+        case "pristine": return "未检测到修改"
         case "notApplicable": return "不适用"
         case "unavailable": return "无法检测"
         case nil: return "无配置"

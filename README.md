@@ -1,6 +1,6 @@
 # wechatIseeyou
 
-macOS 微信兼容性检查与管理工具。**2.8.0** 新增微信官网版 **4.2.1.100（270692）** 的 Apple Silicon 配置。
+macOS 微信兼容性检查与管理工具。源码版 **2.9.0** 增加安装来源与版本核对。下方公开安装包为 2.8.0。
 
 **[直接下载 2.8.0 · Apple Silicon（arm64）ZIP](https://github.com/DamonBBQ/wechatIseeyou/releases/download/2.8.0/wechatIseeyou-2.8.0-arm64.zip)** · [发布说明与 SHA-256](https://github.com/DamonBBQ/wechatIseeyou/releases/tag/2.8.0)
 
@@ -32,7 +32,9 @@ open .build/wechatIseeyou.app
 | 诊断报告 | 检查签名、授权、系统完整性保护和写入权限，复制或导出 JSON |
 | 命令行 | 在适配的构建上提供静默或留提示防撤回、自动更新拦截、多开和还原 |
 
-图形界面只做本地检查，不会修改微信。以下命令可在构建后查询兼容性和本机状态。
+图形界面只做本地检查，不会自动开启防撤回。**App Store 版 4.2.1.35（270627）未收录**，不能沿用官网版配置。
+
+2.9.0 在窗口回到前台时和前台每 30 秒检查安装文件是否变化，发现变化后重新诊断。反馈问题时可在「诊断报告」选择「复制诊断摘要」，省略本机路径、设备型号和签名信息。以下命令可在构建后使用。
 
 ```sh
 .build/release/wechattweak versions --release 4.2.1 --arch arm64
@@ -53,6 +55,7 @@ open .build/wechatIseeyou.app
 
 | 版本 | 主要变化 |
 | --- | --- |
+| 2.9.0（源码版） | 区分安装来源与匹配状态，自动复查微信更新，支持复制诊断摘要 |
 | 2.8.0 | 适配 270692，支持按微信版本搜索，区分只读镜像与本机安装 |
 | 2.7.0 | 新增原生 SwiftUI 应用和诊断报告导出 |
 | 2.6.0 | 支持离线查询、架构筛选和 JSON 输出 |

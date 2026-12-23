@@ -48,7 +48,7 @@ struct Overview: View {
                     .resizable().frame(width: 64, height: 64)
                 VStack(alignment: .leading, spacing: 7) {
                     Text("微信  " + status.version).font(.system(size: 19, weight: .semibold))
-                    let channel = status.installChannel == "appStore" ? "App Store" : "独立安装"
+                    let channel = status.source
                     Text("构建号 \(status.build ?? "未知")   ·   \(status.hostArch)   ·   \(channel)")
                         .foregroundColor(.secondary).textSelection(.enabled)
                 }
@@ -64,32 +64,32 @@ struct Overview: View {
                 VStack(alignment: .leading, spacing: 15) {
                     SectionTitle("版本兼容性", "square.stack.3d.up")
                     Field("配置匹配", status.coverage)
-                    Field("芯片", status.chip ?? "未知")
+                    Field("安装来源", status.source)
                     Field("架构", status.hostArch)
-                    Button("查看此构建号的配置 →") {
-                        monitor.search = status.build ?? ""
+                    Button(status.configKnown ? "查看此构建号的配置 →" : "查看同系列版本 →") {
+                        monitor.search = status.configKnown ? status.build ?? "" : status.shortVersion ?? status.version
                         monitor.arch = ""
                         monitor.page = .catalog
                     }.buttonStyle(.link)
                 }.card()
                 VStack(alignment: .leading, spacing: 15) {
                     SectionTitle("功能状态", "switch.2")
-                    Field("静默防撤回", Diagnosis.state(status.antiRevokeSilent))
-                    Field("留提示防撤回", Diagnosis.state(status.antiRevokeKeeptip))
-                    Field("自动更新拦截", Diagnosis.state(status.updateBlock))
-                    Text("状态来自最近一次检查").font(.callout).foregroundColor(.secondary)
+                    Field("静默防撤回", status.featureState(status.antiRevokeSilent))
+                    Field("留提示防撤回", status.featureState(status.antiRevokeKeeptip))
+                    Field("自动更新拦截", status.featureState(status.updateBlock))
+                    Text("只读检查，不会自动开启功能").font(.callout).foregroundColor(.secondary)
                 }.card()
             }
             if status.readOnlyVolume {
                 Label("正在检查只读卷中的微信副本。此报告不代表「应用程序」中的微信。", systemImage: "externaldrive")
                     .font(.callout).foregroundColor(.secondary)
             }
-            if status.needsVersionCheck {
-                Label("微信显示为 4.x，但构建号对应旧版主程序配置。请核对版本，功能状态仅供参考。", systemImage: "exclamationmark.triangle")
+            if !status.canInspect && status.overall == "brokenBundle" {
+                Label(status.explanation, systemImage: "exclamationmark.triangle")
                     .font(.callout).fixedSize(horizontal: false, vertical: true).foregroundColor(.secondary)
             }
             HStack(alignment: .top, spacing: 14) {
-                let warning = ["brokenBundle", "mixed", "unsupportedBuild"].contains(status.overall)
+                let warning = !status.canInspect || ["brokenBundle", "mixed", "unsupportedBuild"].contains(status.overall)
                 Image(systemName: warning ? "exclamationmark.triangle.fill" : "waveform.path.ecg")
                     .font(.title2).foregroundColor(warning ? .orange : .sea)
                 VStack(alignment: .leading, spacing: 7) {
@@ -125,12 +125,16 @@ struct CatalogView: View {
             }
             if let catalog = monitor.catalog {
                 let rows = catalog.filter(monitor.search, arch: monitor.arch)
+                if let current = monitor.snapshot?.status, !current.canInspect {
+                    Label(current.explanation, systemImage: "info.circle")
+                        .font(.callout).fixedSize(horizontal: false, vertical: true)
+                }
                 Text("共 \(rows.count) 条配置  ·  每行对应一个构建号和架构，仅代表配置库收录情况。")
                     .font(.callout).foregroundColor(.secondary)
                 VStack(spacing: 0) {
                     HStack {
                         Text("版本 / 构建号").frame(width: 120, alignment: .leading)
-                        Text("架构").frame(width: 90, alignment: .leading)
+                        Text("架构 / 来源").frame(width: 90, alignment: .leading)
                         Text("已收录功能")
                         Spacer()
                     }.foregroundColor(.secondary).padding(14)
@@ -149,7 +153,9 @@ struct CatalogView: View {
                             LazyVStack(spacing: 0) {
                                 ForEach(rows.indices, id: \.self) { i in
                                     let row = rows[i]
-                                    let current = row.build == monitor.snapshot?.status.build && row.arch == monitor.snapshot?.status.hostArch
+                                    let current = monitor.snapshot?.status.canInspect == true
+                                        && row.build == monitor.snapshot?.status.build
+                                        && row.arch == monitor.snapshot?.status.hostArch
                                     HStack {
                                         HStack {
                                             VStack(alignment: .leading, spacing: 2) {
@@ -160,7 +166,10 @@ struct CatalogView: View {
                                             }.monospacedDigit().textSelection(.enabled)
                                             if current { Text("本机").foregroundColor(.sea).font(.caption) }
                                         }.frame(width: 120, alignment: .leading)
-                                        Text(row.arch).frame(width: 90, alignment: .leading)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(row.arch)
+                                            Text(Diagnosis.channelName(row.channel)).font(.caption).foregroundColor(.secondary)
+                                        }.frame(width: 90, alignment: .leading)
                                         Text(row.features.joined(separator: "  ·  ")).help(row.targets.joined(separator: ", "))
                                         Spacer()
                                     }
@@ -192,7 +201,9 @@ struct ReportView: View {
                 Text(status.summary.detail)
                 Field("应用路径", monitor.app.path)
                 Field("微信版本", status.version + "  (" + (status.build ?? "未知") + ")")
+                Field("安装来源", status.source)
                 Field("配置匹配", status.coverage)
+                if !status.canInspect && status.overall == "brokenBundle" { Text(status.explanation) }
                 Field("设备", [status.chip, status.model, status.hostArch].compactMap { $0 }.joined(separator: " · "))
             }.card()
             VStack(alignment: .leading, spacing: 12) {
@@ -206,6 +217,11 @@ struct ReportView: View {
                 HStack {
                     DisclosureGroup("原始 JSON", isExpanded: $showJSON) { EmptyView() }.fixedSize()
                     Spacer()
+                    Button("复制诊断摘要") {
+                        NSPasteboard.general.clearContents()
+                        let ok = NSPasteboard.general.setString(status.supportSummary, forType: .string)
+                        monitor.notice = ok ? "已复制摘要，未包含路径、设备型号和签名" : "复制失败"
+                    }
                     Button("复制 JSON") {
                         NSPasteboard.general.clearContents()
                         let ok = NSPasteboard.general.setString(String(decoding: snapshot.json, as: UTF8.self), forType: .string)
